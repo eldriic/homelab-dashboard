@@ -19,7 +19,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "dev": "node --import ./dev/fake-things.mjs --import ./dev/fake-claude.mjs server.js"
   },
   "engines": {
