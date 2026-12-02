@@ -67,7 +67,7 @@ function refreshBar(msg, cls = '') {
   $('ppBar').classList.toggle('clean', !n && !msg);
   const m = $('setMsg');
   m.className = `set-msg ${cls}`;
-  m.textContent = msg ?? (n ? `${n} modification${n > 1 ? 's' : ''} non enregistrée${n > 1 ? 's' : ''}` : '');
+  m.textContent = msg ?? (n ? `${n} modification${n > 1 ? 's' : ''}${mobile.matches ? '' : ` non enregistrée${n > 1 ? 's' : ''}`}` : '');
 }
 
 // ---------- navigation ----------
@@ -77,29 +77,11 @@ const current = () => {
   return mobile.matches ? null : 'apparence'; // iPhone : liste des sections
 };
 
-function integrationsState() {
-  const s = data.secrets, g = draft.general;
-  const items = [Boolean(s.unsplashKey), Boolean(g.prometheusUrl), Boolean(s.thingsEmail && s.thingsPassword)];
-  if (g.aiProvider === 'claude') items.push(Boolean(s.claudeSessionKey));
-  return `${items.filter(Boolean).length} sur ${items.length} configurées`;
-}
-function navSub(id) {
-  if (!data) return '';
-  const n = draft.categories.reduce((t, c) => t + c.apps.length, 0);
-  return {
-    apparence: draft.general.name ? `Bonjour ${draft.general.name}` : 'Prénom, disposition, fond',
-    apps: `${n} app${n > 1 ? 's' : ''} · ${draft.categories.length} catégorie${draft.categories.length > 1 ? 's' : ''}`,
-    avancement: draft.projects.length ? `${draft.projects.length} projet${draft.projects.length > 1 ? 's' : ''} · analyse quotidienne` : 'Aucun projet suivi',
-    integrations: integrationsState(),
-    securite: data.auth === 'open' ? 'Sans mot de passe' : 'Protégé par mot de passe',
-    avance: 'Fichier de config',
-  }[id];
-}
 function renderNav() {
   const cur = current();
-  nav.innerHTML = SECTIONS.map(s => `
+  nav.innerHTML = '<p class="pp-nav-title">Paramètres</p>' + SECTIONS.map(s => `
     <a href="#${s.id}" class="${s.id === cur ? 'on' : ''} ${s.id === 'avance' ? 'sep' : ''}" ${s.id === cur ? 'aria-current="page"' : ''}>
-      ${s.icon}<span><b>${s.title}</b><small>${esc(navSub(s.id))}</small></span>${chevron}
+      ${s.icon}<span>${s.title}</span>${chevron}
     </a>`).join('');
 }
 
@@ -114,7 +96,7 @@ function renderHeader() {
   const lock = $('ppLock');
   lock.hidden = !data;
   if (data) {
-    lock.className = `pp-lock ${data.auth === 'open' ? 'warn' : 'ok'}`;
+    lock.className = `pp-lock pp-glass ${data.auth === 'open' ? 'warn' : 'ok'}`;
     lock.textContent = data.auth === 'open' ? 'Sans mot de passe' : 'Protégé';
   }
 }

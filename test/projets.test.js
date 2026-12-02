@@ -13,9 +13,9 @@ import {
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 test('parseRepo : URL GitHub ou compte/dépôt', () => {
-  assert.equal(parseRepo('https://github.com/eldriic/trip-app'), 'eldriic/trip-app');
-  assert.equal(parseRepo('https://github.com/eldriic/trip-app.git/'), 'eldriic/trip-app');
-  assert.equal(parseRepo('eldriic/accueil'), 'eldriic/accueil');
+  assert.equal(parseRepo('https://github.com/compte/projet'), 'compte/projet');
+  assert.equal(parseRepo('https://github.com/compte/projet.git/'), 'compte/projet');
+  assert.equal(parseRepo('exemple/accueil'), 'exemple/accueil');
   assert.equal(parseRepo('https://gitlab.com/a/b'), null);
   assert.equal(parseRepo('https://github.com/a/b/tree/main'), null);
   assert.equal(parseRepo('a/..'), null);
@@ -58,7 +58,7 @@ test('buildPrompt : reprend les jalons précédents et l’objectif', () => {
 // ---------- bout en bout : faux GitHub (API + dépôt local), fausse CLI claude ----------
 async function setup() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'accueil-projets-test-'));
-  const src = path.join(dir, 'git', 'eldriic', 'demo');
+  const src = path.join(dir, 'git', 'exemple', 'demo');
   await fs.mkdir(src, { recursive: true });
   const g = (...a) => execFileSync('git', a, { cwd: src, env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } }).toString().trim();
   g('init', '-q', '-b', 'main');
@@ -67,8 +67,8 @@ async function setup() {
   let sha = g('rev-parse', 'HEAD');
   const api = http.createServer((req, res) => {
     const send = (code, b) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(b)); };
-    if (req.url === '/repos/eldriic/demo') return send(200, { name: 'demo', default_branch: 'main', html_url: 'https://github.com/eldriic/demo' });
-    if (req.url === '/repos/eldriic/demo/commits/main') return send(200, { sha });
+    if (req.url === '/repos/exemple/demo') return send(200, { name: 'demo', default_branch: 'main', html_url: 'https://github.com/exemple/demo' });
+    if (req.url === '/repos/exemple/demo/commits/main') return send(200, { sha });
     send(404, { message: 'Not Found' });
   });
   await new Promise(r => api.listen(0, '127.0.0.1', r));
@@ -79,7 +79,7 @@ async function setup() {
     readJson: async (f, fb) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch { return fb; } },
     writeJson: async (f, d) => { await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, JSON.stringify(d)); },
   };
-  let list = [{ repo: 'eldriic/demo' }, { repo: 'eldriic/absent' }];
+  let list = [{ repo: 'exemple/demo' }, { repo: 'exemple/absent' }];
   let clock = new Date('2026-12-03T09:00:00+01:00');
   const secrets = { claudeOauthToken: 'tok' };
   const pr = createProjects({
@@ -128,7 +128,7 @@ test('runAll : analyse, puis aucun appel sans nouveau commit, évolution sur 7 j
     assert.equal(v.projets[0].evolution7j, 10);
 
     // un projet retiré des paramètres disparaît de la vue ; un nouveau attend 9 h
-    t.setList([{ repo: 'eldriic/neuf', nom: 'Neuf' }]);
+    t.setList([{ repo: 'exemple/neuf', nom: 'Neuf' }]);
     v = await t.pr.view();
     assert.deepEqual(v.projets.map(p => [p.nom, p.attente]), [['Neuf', true]]);
   } finally {
@@ -140,13 +140,13 @@ test('runAll : analyse, puis aucun appel sans nouveau commit, évolution sur 7 j
 test('analyzeNow : un seul projet, relu même sans nouveau commit, refusé si inconnu ou si une analyse tourne', async () => {
   const t = await setup();
   try {
-    t.setList([{ repo: 'eldriic/demo' }, { repo: 'eldriic/absent' }]);
+    t.setList([{ repo: 'exemple/demo' }, { repo: 'exemple/absent' }]);
     await t.pr.runAll();
     assert.equal(await t.calls(), 1);
     const before = JSON.parse(await fs.readFile(path.join(t.data, 'projets.json'), 'utf8')).debut;
-    assert.throws(() => t.pr.analyzeNow('eldriic/inconnu'), /inconnu/);
-    assert.deepEqual(t.pr.analyzeNow('ELDRIIC/demo'), { ok: true, repo: 'eldriic/demo' });
-    assert.throws(() => t.pr.analyzeNow('eldriic/demo'), /en cours/);
+    assert.throws(() => t.pr.analyzeNow('exemple/inconnu'), /inconnu/);
+    assert.deepEqual(t.pr.analyzeNow('EXEMPLE/demo'), { ok: true, repo: 'exemple/demo' });
+    assert.throws(() => t.pr.analyzeNow('exemple/demo'), /en cours/);
     assert.equal((await t.pr.view()).enCours, true);
     await t.pr.runAll(); // attend la fin de l'analyse lancée
     assert.equal(await t.calls(), 2, 'Claude relit même sans commit');
@@ -166,7 +166,7 @@ test('runAll : jeton Claude absent = erreur lisible, les autres données restent
   const t = await setup();
   try {
     delete t.secrets.claudeOauthToken;
-    t.setList([{ repo: 'eldriic/demo' }]);
+    t.setList([{ repo: 'exemple/demo' }]);
     await t.pr.runAll();
     const v = await t.pr.view();
     assert.equal(v.projets[0].attente, true);

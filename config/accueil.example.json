@@ -1,16 +1,26 @@
 {
   "name": "",
   "unsplashQuery": "landscape",
-  "nodes": [
-    { "instance": "node1", "label": "Serveur", "color": "#8fc7ff" }
-  ],
-  "probeNames": {
-    "http://192.168.1.10:8123/": "Home Assistant"
+  "layout": "bottom",
+  "intro": true,
+  "prometheusUrl": "http://192.168.1.20:9090",
+  "grafana": {
+    "url": "http://192.168.1.20:3000",
+    "probeDashboard": ""
   },
+  "thingsArea": "",
+  "todoUrl": "",
+  "nodes": [
+    { "instance": "192.168.1.2:9100", "label": "Serveur", "color": "#8fc7ff" }
+  ],
   "statusRows": [
     { "name": "Réseau", "instance": "192\\.168\\.1\\.1|1\\.1\\.1\\.1" },
     { "name": "Services", "instance": "http://192\\.168\\.1\\.10:.*" }
   ],
+  "probeNames": {
+    "http://192.168.1.10:8123/": "Home Assistant"
+  },
+  "defaultFavorites": ["home-assistant", "jellyfin", "proxmox", "grafana"],
   "categories": [
     {
       "name": "Maison",
@@ -31,7 +41,7 @@
       "name": "Supervision",
       "apps": [
         { "id": "grafana", "name": "Grafana", "url": "http://192.168.1.20:3000", "icon": "grafana" },
-        { "id": "prometheus", "name": "Prometheus", "url": "http://192.168.1.20:9090", "icon": "prometheus" }
+        { "id": "prometheus", "name": "Prometheus", "url": "http://192.168.1.20:9090", "icon": "prometheus-node-exporter" }
       ]
     }
   ]

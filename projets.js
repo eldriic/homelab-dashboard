@@ -18,7 +18,7 @@ const DAY = 864e5;
 export class ProjectError extends Error {}
 const fail = msg => { throw new ProjectError(msg); };
 
-/** « https://github.com/eldriic/trip-app(.git) » ou « eldriic/trip-app » → « eldriic/trip-app ». */
+/** « https://github.com/compte/projet(.git) » ou « compte/projet » → « compte/projet ». */
 export function parseRepo(v) {
   const s = String(v ?? '').trim().replace(/\/+$/, '').replace(/\.git$/, '');
   const m = s.match(/^(?:https?:\/\/(?:www\.)?github\.com\/)?([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100})$/);

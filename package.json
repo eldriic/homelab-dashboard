@@ -2,6 +2,19 @@
   "name": "accueil",
   "version": "1.0.0",
   "description": "Page d'accueil auto-hébergée : horloge, état des services, apps, To do et photo du jour, tout se règle dans la page",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eldriic/accueil.git"
+  },
+  "keywords": [
+    "homelab",
+    "dashboard",
+    "startpage",
+    "self-hosted",
+    "prometheus",
+    "things3"
+  ],
   "type": "module",
   "private": true,
   "scripts": {
