@@ -13,8 +13,8 @@
 Prérequis : Docker et **Compose v2.24 ou plus récent** (pour le `.env` facultatif). Vérifie avec `docker compose version`.
 
 ```bash
-git clone https://github.com/eldriic/accueil.git
-cd accueil
+git clone https://github.com/eldriic/homelab-dashboard.git
+cd homelab-dashboard
 docker compose up -d --build
 ```
 
@@ -57,8 +57,8 @@ Une valeur saisie dans la page l'emporte toujours sur celle du `.env`. Liste com
 Prérequis : **Node.js 22** ou plus récent. Pour Avancement, il faut aussi `git` et Claude Code (`npm install -g @anthropic-ai/claude-code`) dans le `PATH`.
 
 ```bash
-git clone https://github.com/eldriic/accueil.git
-cd accueil
+git clone https://github.com/eldriic/homelab-dashboard.git
+cd homelab-dashboard
 npm ci --omit=dev --ignore-scripts
 PORT=7575 node server.js
 ```
@@ -117,7 +117,7 @@ Aucun réglage n'est nécessaire côté Accueil : les cookies de session sont li
 ## Mettre à jour
 
 ```bash
-cd accueil
+cd homelab-dashboard
 git pull
 docker compose up -d --build
 ```

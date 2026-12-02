@@ -4,7 +4,7 @@ Merci de l'intérêt porté à Accueil.
 
 ## Signaler un problème
 
-Ouvre une [issue](https://github.com/eldriic/accueil/issues) avec :
+Ouvre une [issue](https://github.com/eldriic/homelab-dashboard/issues) avec :
 
 - la version (commit ou date de mise à jour) et le mode d'installation (Docker ou non) ;
 - ce que tu attendais et ce qui s'est passé ;

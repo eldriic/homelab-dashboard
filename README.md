@@ -1,6 +1,6 @@
 # Accueil
 
-[![Tests](https://github.com/eldriic/accueil/actions/workflows/tests.yml/badge.svg)](https://github.com/eldriic/accueil/actions/workflows/tests.yml)
+[![Tests](https://github.com/eldriic/homelab-dashboard/actions/workflows/tests.yml/badge.svg)](https://github.com/eldriic/homelab-dashboard/actions/workflows/tests.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 Page d'accueil auto-hébergée pour un homelab : l'heure, l'état de tes serveurs, tes apps, ta liste de tâches et une photo qui change toutes les heures. **Tout se règle depuis la page**, sans éditer de fichier.
@@ -28,8 +28,8 @@ Chaque brique est facultative : sans Prometheus, sans Things ou sans clé Unspla
 Prérequis : Docker avec Compose v2.24 ou plus récent.
 
 ```bash
-git clone https://github.com/eldriic/accueil.git
-cd accueil
+git clone https://github.com/eldriic/homelab-dashboard.git
+cd homelab-dashboard
 docker compose up -d --build
 ```
 
