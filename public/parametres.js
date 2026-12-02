@@ -162,6 +162,7 @@ function secApparence() {
         <button type="button" class="btn" data-act="bg-next" ${data.secrets.unsplashKey ? '' : 'disabled'}>Autre photo</button>
       </div>
       ${toggle('Fonds sombres', 'darkBg', g.darkBg === true, 'Photos à dominante sombre, pour le soir. En le coupant, tu retrouves la photo normale du moment.')}
+      ${toggle('Bouton lune sur l’accueil', 'darkBgButton', g.darkBgButton !== false, 'Active ou coupe les fonds sombres d’un clic, en haut de l’accueil.')}
       ${field('Thème des photos', 'unsplashQuery', g.unsplashQuery, { ph: 'landscape, mountains, travel…', help: 'Mots-clés Unsplash, en anglais de préférence.' })}`);
 }
 

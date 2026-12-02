@@ -545,6 +545,14 @@ const routes = {
   'GET /api/background': async () => (await background()) ?? {},
   // nouvelle photo à la demande ; elle reste jusqu'à l'heure suivante
   'POST /api/background/next': async req => { await jsonBody(req); return (await background(true)) ?? {}; },
+  // bouton lune de l'accueil : sans session, ne touche qu'au réglage « Fonds sombres », et seulement si le bouton est affiché
+  'POST /api/background/dark': async req => {
+    const { on } = await jsonBody(req);
+    if (!config.darkBgButton) throw new HttpError(403, 'bouton désactivé dans les paramètres');
+    if (typeof on !== 'boolean') throw new HttpError(400, 'on : true ou false');
+    if (on !== config.darkBg) await saveSettings({ general: { ...config.general, darkBg: on } });
+    return (await background()) ?? {};
+  },
   'GET /api/projects': async () => projects.view(),
   'GET /api/todo': async () => {
     const fromThings = await things.list();
@@ -603,7 +611,7 @@ const server = http.createServer(async (req, res) => {
         config.name ? `<span class="w2">${escHtml(config.name)}</span>` : '')
         // To do / Avancement en haut : classe posée avant le premier rendu (pas de saut de mise en page)
         // + animation « Bonjour » désactivable : sans la classe intro, intro.js ne fait rien
-        .replace('<html lang="fr" class="intro">', `<html lang="fr" class="${[config.intro !== false && 'intro', config.layout === 'top' && 'layout-top'].filter(Boolean).join(' ')}">`);
+        .replace('<html lang="fr" class="intro">', `<html lang="fr" class="${[config.intro !== false && 'intro', config.layout === 'top' && 'layout-top', config.darkBgButton && 'dark-btn'].filter(Boolean).join(' ')}">`);
     }
     send(res, 200, body, TYPES[path.extname(file)] ?? 'application/octet-stream', {
       'Cache-Control': p.endsWith('.html') ? 'no-cache' : 'public, max-age=300',

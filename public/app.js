@@ -58,6 +58,7 @@ async function loadBackground(force = false) {
   const bg = $('bg');
   let p;
   try { p = await getJson('/api/background'); } catch { return; }
+  $('moonBtn').setAttribute('aria-pressed', p?.mode === 'dark');
   if (!p?.raw || (p.raw === currentBg && !force)) return;
   currentBg = p.raw;
   if (p.color) bg.style.backgroundColor = p.color;
@@ -91,6 +92,18 @@ $('infoPop').addEventListener('click', async e => {
     b.textContent = 'Réessaie dans un instant';
     setTimeout(() => { b.disabled = false; b.textContent = 'Autre photo'; }, 3000);
   }
+});
+// bouton lune : bascule fonds sombres / photo normale (réglage partagé avec Paramètres)
+$('moonBtn').addEventListener('click', async () => {
+  const b = $('moonBtn');
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.disabled = true;
+  try {
+    const r = await fetch('/api/background/dark', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Accueil': '1' }, body: JSON.stringify({ on }),
+    });
+    if (r.ok) await loadBackground();
+  } finally { b.disabled = false; }
 });
 $('infoBtn').addEventListener('click', () => {
   const open = $('info').classList.toggle('open');
