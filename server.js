@@ -500,6 +500,7 @@ const settingsRoutes = {
   },
   'GET /api/settings': async req => { requireAdmin(req); return settingsView(); },
   'POST /api/settings': async req => { requireAdmin(req); return saveSettings(await jsonBody(req, 256_000)); },
+  'POST /api/settings/projects/analyse': async req => { requireAdmin(req); return projects.analyzeNow((await jsonBody(req)).repo); },
   'POST /api/settings/test': async req => { requireAdmin(req); return testIntegration((await jsonBody(req)).what); },
   'POST /api/settings/password': async req => {
     requireAdmin(req);

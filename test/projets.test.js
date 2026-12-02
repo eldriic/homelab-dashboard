@@ -137,6 +137,31 @@ test('runAll : analyse, puis aucun appel sans nouveau commit, évolution sur 7 j
   }
 });
 
+test('analyzeNow : un seul projet, relu même sans nouveau commit, refusé si inconnu ou si une analyse tourne', async () => {
+  const t = await setup();
+  try {
+    t.setList([{ repo: 'eldriic/demo' }, { repo: 'eldriic/absent' }]);
+    await t.pr.runAll();
+    assert.equal(await t.calls(), 1);
+    const before = JSON.parse(await fs.readFile(path.join(t.data, 'projets.json'), 'utf8')).debut;
+    assert.throws(() => t.pr.analyzeNow('eldriic/inconnu'), /inconnu/);
+    assert.deepEqual(t.pr.analyzeNow('ELDRIIC/demo'), { ok: true, repo: 'eldriic/demo' });
+    assert.throws(() => t.pr.analyzeNow('eldriic/demo'), /en cours/);
+    assert.equal((await t.pr.view()).enCours, true);
+    await t.pr.runAll(); // attend la fin de l'analyse lancée
+    assert.equal(await t.calls(), 2, 'Claude relit même sans commit');
+    const v = await t.pr.view();
+    assert.equal(v.enCours, false);
+    assert.equal(v.projets[0].inchange, false);
+    assert.match(v.projets[1].erreur, /introuvable/, 'l’autre projet garde son état');
+    const after = JSON.parse(await fs.readFile(path.join(t.data, 'projets.json'), 'utf8')).debut;
+    assert.equal(after, before, 'une analyse d’un projet ne compte pas comme celle du matin');
+  } finally {
+    t.api.close();
+    await fs.rm(t.dir, { recursive: true, force: true });
+  }
+});
+
 test('runAll : jeton Claude absent = erreur lisible, les autres données restent', async () => {
   const t = await setup();
   try {

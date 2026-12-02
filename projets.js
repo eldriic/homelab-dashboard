@@ -155,6 +155,7 @@ export function createProjects({
   const FILE = path.join(dataDir, 'projets.json');
   const HIST = path.join(dataDir, 'projets-historique.json');
   let running = null;
+  let current = null; // dépôt en cours d'analyse
   let timer = null;
 
   async function gh(pathname) {
@@ -204,13 +205,13 @@ export function createProjects({
     return { analysis: cleanAnalysis(a), cost: res.total_cost_usd };
   }
 
-  async function analyzeOne(p, prev) {
+  async function analyzeOne(p, prev, { force = false } = {}) {
     const at = now().toISOString();
     const info = await gh(`/repos/${p.repo}`);
     const branch = info.default_branch;
     const head = (await gh(`/repos/${p.repo}/commits/${encodeURIComponent(branch)}`)).sha;
     const base = { repo: p.repo, nom: p.nom || info.name, url: info.html_url, objectif: p.objectif ?? '' };
-    if (prev?.jalons?.length && prev.commit === head && (prev.objectif ?? '') === base.objectif) {
+    if (!force && prev?.jalons?.length && prev.commit === head && (prev.objectif ?? '') === base.objectif) {
       return { ...prev, ...base, analyseLe: at, inchange: true, erreur: undefined };
     }
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'accueil-projet-'));
@@ -234,21 +235,25 @@ export function createProjects({
     return old ? pct - old.pct : undefined;
   }
 
-  async function runAll(reason = '9 h') {
+  /** Analyse tous les projets (9 h), ou un seul (`only` = dépôt, bouton des paramètres : `force` relit même sans commit). */
+  async function runAll(reason = '9 h', { only = null, force = false } = {}) {
     if (running) return running;
     running = (async () => {
       const list = getList();
+      const todo = only ? list.filter(p => p.repo.toLowerCase() === only.toLowerCase()) : list;
       const state = await readJson(FILE, { projets: [] });
       const hist = await readJson(HIST, {});
       const byRepo = new Map((state.projets ?? []).map(p => [p.repo.toLowerCase(), p]));
-      const started = now().toISOString();
-      log(`avancement : analyse de ${list.length} projet(s) (${reason})`);
-      for (const p of list) {
+      // `debut` marque l'analyse complète du jour (rattrapage) : une analyse d'un seul projet ne le change pas
+      const started = only ? state.debut : now().toISOString();
+      log(`avancement : analyse de ${todo.length} projet(s) (${reason})`);
+      for (const p of todo) {
+        current = p.repo;
         const key = p.repo.toLowerCase();
         const prev = byRepo.get(key);
         let next;
         try {
-          next = await analyzeOne(p, prev);
+          next = await analyzeOne(p, prev, { force });
           const h = (hist[key] ?? []).filter(x => x.date.slice(0, 10) !== next.analyseLe.slice(0, 10));
           next.evolution7j = evolution(h, next.pourcentage, next.analyseLe);
           h.push({ date: next.analyseLe, pct: next.pourcentage });
@@ -265,7 +270,7 @@ export function createProjects({
         await writeJson(HIST, hist);
       }
       return { ok: true };
-    })().finally(() => { running = null; });
+    })().finally(() => { running = null; current = null; });
     return running;
   }
 
@@ -298,6 +303,7 @@ export function createProjects({
     return {
       prochaine: nextRun().toISOString(),
       enCours: Boolean(running),
+      enCoursRepo: current,
       projets: getList().map(p => {
         const a = byRepo.get(p.repo.toLowerCase());
         const nom = p.nom || a?.nom || p.repo.split('/')[1];
@@ -337,5 +343,14 @@ export function createProjects({
     } finally { await fs.rm(home, { recursive: true, force: true }); }
   }
 
-  return { runAll, schedule, view, nextRun, testGithub, testClaude, get running() { return Boolean(running); } };
+  /** Bouton « Mettre à jour » des paramètres : un projet, en arrière-plan (l'analyse dure de 10 s à quelques minutes). */
+  function analyzeNow(repo) {
+    const p = getList().find(x => x.repo.toLowerCase() === String(repo ?? '').toLowerCase());
+    if (!p) fail('projet inconnu : enregistre-le d’abord');
+    if (running) fail(current ? `analyse en cours (${current}), réessaie dans un instant` : 'analyse en cours, réessaie dans un instant');
+    runAll('à la demande', { only: p.repo, force: true }).catch(e => log('avancement :', e.message));
+    return { ok: true, repo: p.repo };
+  }
+
+  return { runAll, analyzeNow, schedule, view, nextRun, testGithub, testClaude, get running() { return Boolean(running); } };
 }

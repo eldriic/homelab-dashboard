@@ -260,6 +260,18 @@ function projDetail(p) {
       <small>Analysé le ${esc(when)}${a.inchange ? ' · aucun commit depuis, Claude n’a pas relu' : ''}. Rond plein = fait, demi = en cours ; le nombre est le poids du jalon.</small>
     </div>` : ''}`;
 }
+const saved = p => (data.projects ?? []).some(x => x.repo.toLowerCase() === repoName(p.repo).toLowerCase());
+function projRunRow(p) {
+  const busy = projInfo?.enCours;
+  const mine = busy && projInfo.enCoursRepo?.toLowerCase() === repoName(p.repo).toLowerCase();
+  const help = !saved(p) ? 'Enregistre d’abord le projet.'
+    : mine ? 'Claude lit le dépôt : de quelques secondes à quelques minutes.'
+      : busy ? `Analyse en cours sur ${esc(projInfo.enCoursRepo ?? 'un autre projet')}.`
+        : 'Relance l’analyse de ce projet tout de suite, sans attendre l’échéance du matin.';
+  return `<div class="fld line proj-run"><span class="k">Avancement<small>${help}</small></span>
+    <button type="button" class="btn" data-act="proj-run" data-repo="${esc(repoName(p.repo))}" ${!saved(p) || busy ? 'disabled' : ''}>${mine ? 'Analyse en cours…' : 'Mettre à jour'}</button></div>
+    <small class="test-out" data-out="proj-run"></small>`;
+}
 function secAvancement() {
   const s = data.secrets;
   const list = draft.projects.map((p, i) => {
@@ -278,6 +290,7 @@ function secAvancement() {
         <label class="fld"><span>Objectif</span><textarea data-proj="objectif" rows="2" maxlength="400" placeholder="facultatif : ce que doit être le projet une fois fini">${esc(p.objectif ?? '')}</textarea>
           <small>Sans objectif, Claude déduit la finalité du README et du code. Avec, il mesure par rapport à ce que tu écris.</small></label>
         ${projDetail(p)}
+        ${projRunRow(p)}
         <div class="row end"><button type="button" class="btn" data-act="proj-done">OK</button></div>
       </div>` : ''}
     </li>`;
@@ -290,7 +303,7 @@ function secAvancement() {
       </ul>`, pill(`${draft.projects.length} / 12`, ''))
   + `<p class="help grp-note">Chaque jour à ${hour}, Claude lit chaque dépôt, en déduit la finalité et des jalons pondérés, puis vérifie dans le code lesquels sont faits.
       Les jalons restent les mêmes d’un jour à l’autre : le pourcentage ne bouge que si le code avance, et un dépôt sans nouveau commit n’est pas relu.
-      Un projet ajouté est analysé à l’échéance suivante${next ? ` (${esc(next)})` : ''}.</p>`
+      Prochaine échéance${next ? ` : ${esc(next)}` : ''} ; pour un projet précis, « Mettre à jour » dans son détail.</p>`
   + card('Accès · GitHub et Claude', `
       ${secretField('githubToken', 'github')}
       <small class="fld help">Dépôts privés : jeton <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">« fine-grained »</a> avec « Contents » en lecture seule sur les dépôts suivis. Inutile pour des dépôts publics.</small>
@@ -445,6 +458,20 @@ async function loadBg() {
 async function loadProjInfo() {
   try { projInfo = await api('/api/projects'); } catch { projInfo = null; }
   if (data && current() === 'avancement') render();
+  if (projInfo?.enCours) { clearTimeout(projPoll); projPoll = setTimeout(loadProjInfo, 3000); }
+}
+let projPoll = null;
+async function runProject(b) {
+  b.disabled = true; b.textContent = 'Analyse en cours…';
+  try {
+    await api('/api/settings/projects/analyse', { repo: b.dataset.repo });
+    await loadProjInfo(); // suit l'analyse toutes les 3 s jusqu'à la fin
+  } catch (err) {
+    if (err.status === 401) return viewAuth(true, 'Session expirée : reconnecte-toi.');
+    b.disabled = false; b.textContent = 'Mettre à jour';
+    const o = body.querySelector('[data-out=proj-run]');
+    if (o) { o.textContent = err.message; o.className = 'test-out bad'; }
+  }
 }
 
 addEventListener('hashchange', () => { editing = null; projEditing = null; render({ keepScroll: false }); body.focus({ preventScroll: true }); });
@@ -579,6 +606,7 @@ body.addEventListener('click', async e => {
     case 'proj-add': projs.push({ repo: '' }); projEditing = projs.length - 1; break;
     case 'proj-edit': projEditing = projEditing === pi ? null : pi; break;
     case 'proj-done': projEditing = null; break;
+    case 'proj-run': return runProject(b);
     case 'proj-up': swap(projs, pi, pi - 1); projEditing = null; break;
     case 'proj-down': swap(projs, pi, pi + 1); projEditing = null; break;
     case 'proj-del':

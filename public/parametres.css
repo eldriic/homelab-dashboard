@@ -157,3 +157,5 @@ html.pp-auth .pp-nav{display:none}
 .set-body .jalons .fait i{background:var(--ok); border-color:var(--ok)}
 .set-body .jalons .en_cours i{border-color:var(--ok); background:linear-gradient(90deg, var(--ok) 50%, transparent 50%)}
 .set-body .jalons .a_faire span{color:var(--mute)}
+.set-body .proj-run{margin-top:14px; padding:12px 0 0; border-top:1px solid rgba(255,255,255,.08)}
+.set-body .proj-run .btn{flex:none}
