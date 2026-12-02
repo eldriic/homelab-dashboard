@@ -1,0 +1,139 @@
+/* ---------- Page Paramètres (/parametres) ---------- */
+html.pp-page{scroll-behavior:auto}
+.pp-page .bg{filter:blur(28px) brightness(.5) saturate(120%); transform:scale(1.12)}
+.pp-page body{min-height:100vh}
+html.pp-loading .pp-main{opacity:0}
+
+.pp{max-width:1080px; margin:0 auto; padding:0 24px; min-height:100vh; min-height:100svh}
+.pp-top{position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:14px;
+  padding:calc(14px + env(safe-area-inset-top)) 0 14px; margin:0 -24px; padding-inline:24px;
+  background:rgba(11,15,22,.55); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-bottom:1px solid var(--line)}
+.pp-top h1{flex:1; font-size:17px; font-weight:600; letter-spacing:-.01em}
+.pp-back{display:inline-flex; align-items:center; gap:4px; color:var(--mute); text-decoration:none; font-size:14px; padding:6px 10px 6px 4px; border-radius:9px}
+.pp-back:hover{color:var(--txt); background:rgba(255,255,255,.08)}
+.pp-back svg{width:18px; height:18px}
+.pp-lock{font-size:12px; padding:3px 9px; border-radius:99px; border:1px solid var(--line)}
+.pp-lock.ok{color:var(--ok); border-color:rgba(94,224,160,.35)}
+.pp-lock.warn{color:var(--warn); border-color:rgba(255,200,87,.4)}
+
+.pp-main{display:grid; grid-template-columns:230px minmax(0,1fr); gap:32px; padding:24px 0 110px; transition:opacity .2s}
+html.pp-auth .pp-main{grid-template-columns:minmax(0,1fr)}
+html.pp-auth .pp-nav{display:none}
+
+/* menu des sections */
+.pp-nav{position:sticky; top:84px; align-self:start; display:flex; flex-direction:column; gap:2px}
+.pp-nav a{display:flex; align-items:center; gap:11px; padding:9px 10px; border-radius:11px; color:var(--mute); text-decoration:none}
+.pp-nav a:hover{background:rgba(255,255,255,.07); color:var(--txt)}
+.pp-nav a.on{background:rgba(255,255,255,.14); color:var(--txt)}
+.pp-nav a.sep{margin-top:14px}
+.pp-nav a > svg:first-child{width:19px; height:19px; flex:none}
+.pp-nav a > svg:last-child{display:none; width:16px; height:16px; flex:none; opacity:.5}
+.pp-nav span{flex:1; min-width:0}
+.pp-nav b{display:block; font-size:14px; font-weight:500}
+.pp-nav small{display:block; font-size:11.5px; color:var(--mute); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* contenu */
+.pp-content{padding:0; outline:none; min-width:0}
+.pp-content .sec-title{font-size:24px; font-weight:600; letter-spacing:-.02em; color:var(--txt); text-transform:none; margin:2px 0 18px}
+.set-body section.grp{padding:0; border:0; margin-bottom:22px}
+.set-body .grp > h4, .set-body .grp-title{display:flex; align-items:center; gap:8px; margin:0 0 8px 4px}
+.set-body .grp > h4 .pill{margin-left:auto; text-transform:none; letter-spacing:0}
+.set-body .grp-title{margin:30px 0 10px 4px}
+.pp .card{background:rgba(14,18,26,.62); border:1px solid var(--line); border-radius:14px;
+  backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%)}
+.set-body .card > .fld, .set-body .card > .pw-form{margin:0; padding:13px 16px; border-top:1px solid rgba(255,255,255,.08)}
+.set-body .card > .fld:first-child, .set-body .card > .pw-form:first-child{border-top:0}
+.set-body .card > small.fld{margin:0; padding-top:0; border-top:0}
+.set-body .card > .fld + small.fld{margin-top:-4px}
+.set-body .fld0{display:block; margin-top:10px}
+.set-body .fld0:first-of-type{margin-top:0}
+.set-body .fld0 > span{display:block; font-size:12.5px; color:var(--mute); margin-bottom:5px}
+.set-body .card > p.help{margin:0}
+.set-body .card > .warn-box{margin:13px 16px 0; padding:8px 10px}
+
+/* pastilles d'état */
+.set-body b.pill{display:inline-block; font-size:11.5px; font-weight:500; padding:2px 8px; border-radius:7px; margin-left:6px;
+  background:rgba(255,255,255,.08); color:var(--mute); vertical-align:1px; white-space:nowrap}
+.set-body b.pill.ok{background:rgba(94,224,160,.13); color:var(--ok)}
+.set-body b.pill.warn{background:rgba(255,200,87,.13); color:var(--warn)}
+.set-body .grp > h4 b.pill{margin-left:auto}
+
+/* lignes « libellé à gauche, valeur à droite » */
+.set-body .fld.line, .set-body .fld.tgl{display:flex; align-items:center; gap:12px}
+.set-body .fld.line .k, .set-body .fld.tgl .k{flex:1; min-width:0; font-size:14px; color:var(--txt); margin:0}
+.set-body .k small{display:block; font-size:12px; color:var(--mute); margin-top:3px; line-height:1.4}
+
+/* interrupteur */
+.set-body .tgl{cursor:pointer}
+.set-body .tgl input{position:absolute; opacity:0; width:1px; height:1px}
+.set-body .tgl i{flex:none; position:relative; width:44px; height:26px; border-radius:13px; background:rgba(255,255,255,.18); transition:background .2s}
+.set-body .tgl i::after{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.set-body .tgl input:checked + i{background:var(--ok)}
+.set-body .tgl input:checked + i::after{transform:translateX(18px)}
+.set-body .tgl input:focus-visible + i{outline:2px solid rgba(255,255,255,.7); outline-offset:2px}
+
+/* fond d'écran */
+.set-body .bgrow{display:flex; align-items:center; gap:14px}
+.set-body .bgrow .thumb{flex:none; width:96px; height:60px; border-radius:9px; background:#2b3a52 center/cover; border:1px solid var(--line)}
+.set-body .bgrow .k{flex:1; min-width:0}
+.set-body .bgrow .k b{display:block; font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* apps */
+.set-body .cat-head{margin-bottom:8px}
+.set-body .cat-head .cat-name{font-weight:600; background:transparent; border-color:transparent; font-size:15px; padding-left:4px}
+.set-body .cat-head .cat-name:hover{border-color:var(--line)}
+.pp .app-list{list-style:none; margin:0; padding:0 12px}
+.pp .app-list li{border-top:1px solid rgba(255,255,255,.07); padding:7px 0}
+.pp .app-list li:first-child{border-top:0}
+.pp .app-list li.add{padding:6px 0 8px}
+.pp .app-list li.add .btn{padding-left:2px}
+.pp .app-list li.open{padding-bottom:12px}
+
+/* sécurité */
+.btn.danger{color:var(--ko)}
+.set-body .pw-form .row{margin-top:12px}
+.set-body .pw-form small{margin-top:8px}
+
+/* connexion */
+.set-body .set-auth{max-width:440px; margin:40px auto 0; padding:22px 22px 24px}
+.set-body .set-auth .sec-title{margin-bottom:10px}
+
+/* barre d'enregistrement */
+.pp-bar{position:fixed; left:0; right:0; bottom:0; z-index:6; display:flex; align-items:center; gap:8px;
+  padding:12px max(24px, calc((100vw - 1080px) / 2 + 24px)) calc(12px + env(safe-area-inset-bottom));
+  background:rgba(11,15,22,.72); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-top:1px solid var(--line)}
+.pp-bar[hidden]{display:none}
+.pp-bar .set-msg{flex:1; min-width:0; font-size:13px}
+
+/* ---------- iPhone : liste des sections, puis une section par écran ---------- */
+@media (max-width: 760px){
+  .pp{padding:0 16px}
+  .pp-top{margin:0 -16px; padding-inline:12px 16px}
+  .pp-top h1{text-align:center; font-size:16px}
+  .pp-lock{display:none}
+  .pp-back{min-width:92px}
+  .pp-top::after{content:""; width:92px; flex:none}
+  .pp-main{display:block; padding:16px 0 120px}
+  .pp-nav{display:none; position:static}
+  html.pp-menu .pp-nav{display:flex; gap:0; background:rgba(14,18,26,.62); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px)}
+  html.pp-menu .pp-nav a{border-radius:0; padding:13px 14px; border-top:1px solid rgba(255,255,255,.08); color:var(--txt)}
+  html.pp-menu .pp-nav a:first-child{border-top:0}
+  html.pp-menu .pp-nav a.on{background:none}
+  html.pp-menu .pp-nav a.sep{margin-top:0; border-top:8px solid rgba(0,0,0,.25)}
+  html.pp-menu .pp-nav a > svg:last-child{display:block}
+  html.pp-menu .pp-content{display:none}
+  .pp-content .sec-title{display:none}
+  .set-auth .sec-title{display:block !important}
+  .set-body .card > .fld, .set-body .card > .pw-form{padding:12px 14px}
+  .set-body .bgrow{flex-wrap:wrap}
+  .set-body .bgrow .btn{width:100%}
+  .pp-bar{padding-inline:16px}
+  .pp-bar .btn{padding:9px 14px}
+}
+.set-body .card > .fav-pick{padding:0 16px 14px}
+.set-body .card > .fav-pick .fld{margin-top:6px}
+@media (max-width: 760px){ .set-body .card > .fav-pick{padding:0 14px 12px} }
+@media (max-width: 760px){ html.pp-menu .pp-bar.clean{display:none} }

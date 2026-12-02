@@ -562,6 +562,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/icon/')) return await serveIcon(res, decodeURIComponent(url.pathname.slice(6)));
     let p = decodeURIComponent(url.pathname);
     if (p === '/') p = '/index.html';
+    if (p === '/parametres') p = '/parametres.html';
     const file = path.normalize(path.join(PUBLIC, p));
     if (!file.startsWith(PUBLIC + path.sep)) return send(res, 403, { error: 'interdit' });
     let body = await fs.readFile(file);
@@ -569,10 +570,11 @@ const server = http.createServer(async (req, res) => {
       body = body.toString('utf8').replace('<span class="w2">__NAME__</span>',
         config.name ? `<span class="w2">${escHtml(config.name)}</span>` : '')
         // To do / Avancement en haut : classe posée avant le premier rendu (pas de saut de mise en page)
-        .replace('<html lang="fr" class="intro">', `<html lang="fr" class="intro${config.layout === 'top' ? ' layout-top' : ''}">`);
+        // + animation « Bonjour » désactivable : sans la classe intro, intro.js ne fait rien
+        .replace('<html lang="fr" class="intro">', `<html lang="fr" class="${[config.intro !== false && 'intro', config.layout === 'top' && 'layout-top'].filter(Boolean).join(' ')}">`);
     }
     send(res, 200, body, TYPES[path.extname(file)] ?? 'application/octet-stream', {
-      'Cache-Control': p === '/index.html' ? 'no-cache' : 'public, max-age=300',
+      'Cache-Control': p.endsWith('.html') ? 'no-cache' : 'public, max-age=300',
     });
   } catch (e) {
     if (e.code === 'ENOENT') return send(res, 404, { error: 'introuvable' });

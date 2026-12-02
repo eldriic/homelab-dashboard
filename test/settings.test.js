@@ -14,6 +14,11 @@ test('validateGeneral : URL http(s) seulement, valeurs par défaut', () => {
   assert.equal(validateGeneral({ layout: 'top' }).layout, 'top');
   assert.equal(validateGeneral({ layout: 'n’importe' }).layout, 'bottom');
   assert.equal(validateGeneral({}).aiProvider, 'claude');
+  assert.equal(validateGeneral({}).intro, true);
+  assert.equal(validateGeneral({ intro: false }).intro, false);
+  assert.equal(validateGeneral({ intro: 'non' }).intro, true);
+  assert.equal(effectiveConfig({}, { general: validateGeneral({ intro: false }) }).intro, false);
+  assert.equal(effectiveConfig({ intro: false }, {}).intro, false);
   assert.deepEqual(Object.values(validateGeneral({ aiProvider: 'link', aiName: 'ChatGPT', aiUrl: 'https://chatgpt.com/' })).slice(-3), ['link', 'ChatGPT', 'https://chatgpt.com/']);
   assert.throws(() => validateGeneral({ aiProvider: 'link', aiName: 'X' }), /obligatoires/);
   assert.throws(() => validateGeneral({ aiProvider: 'link', aiName: 'X', aiUrl: 'javascript:alert(1)' }), /http/);

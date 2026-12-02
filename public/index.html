@@ -13,7 +13,7 @@
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.remove('intro');
 /* filet : si intro.js ne charge pas, la page ne reste pas masquée */
 setTimeout(() => { if (!window.__introOk) document.documentElement.classList.remove('intro'); }, 6000);</script>
-<link rel="stylesheet" href="/style.css?v=2026-12-02u">
+<link rel="stylesheet" href="/style.css?v=2026-12-02v">
 </head>
 <body>
 <div class="bg" id="bg"></div>
@@ -23,7 +23,7 @@ setTimeout(() => { if (!window.__introOk) document.documentElement.classList.rem
   <p class="hello-txt"><span class="w1">Bonjour</span> <span class="w2">__NAME__</span></p>
 </div>
 
-<button type="button" class="gear reveal" id="gearBtn" style="--d:6" aria-label="Paramètres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<a class="gear reveal" id="gearBtn" href="/parametres" style="--d:6" aria-label="Paramètres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
 
 <div class="info reveal" id="info" style="--d:6">
   <button type="button" aria-label="Infos sur l'image" aria-expanded="false" id="infoBtn">i</button>
@@ -96,14 +96,6 @@ setTimeout(() => { if (!window.__introOk) document.documentElement.classList.rem
     <div class="probe-list" id="probeList"></div>
   </dialog>
 
-  <!-- Paramètres : protégés par un mot de passe créé au premier passage -->
-  <dialog id="setDlg" class="todo-dlg set-dlg panel" aria-labelledby="setDlgTitle">
-    <header>
-      <h3 id="setDlgTitle">Paramètres</h3>
-      <button type="button" class="close" aria-label="Fermer">×</button>
-    </header>
-    <div class="set-body" id="setBody"></div>
-  </dialog>
 
   <div class="down reveal" style="--d:5"><a href="#apps" aria-label="Toutes les apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 9l7 7 7-7"/></svg></a></div>
 </section>
@@ -116,7 +108,6 @@ setTimeout(() => { if (!window.__introOk) document.documentElement.classList.rem
 </section>
 
 <script src="/intro.js?v=2026-12-02e" defer></script>
-<script src="/app.js?v=2026-12-02u" type="module"></script>
-<script src="/settings.js?v=2026-12-02u" type="module"></script>
+<script src="/app.js?v=2026-12-02v" type="module"></script>
 </body>
 </html>

@@ -30,25 +30,25 @@ cd accueil
 docker compose up -d --build
 ```
 
-Ouvre ensuite `http://<ton-serveur>:7575`, puis la **roue crantée** en haut à droite.
+Ouvre ensuite `http://<ton-serveur>:7575`, puis la **roue crantée** en haut à droite : elle mène à la page `/parametres`.
 
 1. Au premier passage, choisis un mot de passe pour protéger les paramètres, ou continue sans.
 2. Ajoute tes apps, ta clé Unsplash, l'adresse de Prometheus, etc.
-3. Enregistre : la page se met à jour sans être rechargée.
+3. Enregistre avec la barre du bas, puis reviens à l'accueil (« ‹ Accueil »).
 
 Les réglages sont conservés dans `data/`, monté en volume : ils survivent aux mises à jour.
 
 ## Paramètres
 
+Une page à part entière : menu des sections à gauche sur grand écran ; sur téléphone, la liste des sections puis une section par écran, comme les Réglages d'iOS. Une seule barre d'enregistrement pour toute la page, qui compte les modifications en cours.
+
 | Section | Ce qu'on y règle |
 |---|---|
-| Général | prénom de l'intro, position de To do et Avancement (grand écran) |
-| Fond d'écran | clé Unsplash, thème des photos |
-| Favoris | « les plus utilisées » ou 4 apps choisies |
-| Apps | catégories et apps : ajouter, modifier, réordonner, déplacer, supprimer |
-| Intégrations | Prometheus, Grafana, Things (compte, zone affichée, lien) |
-| Pastille IA | usage Claude, lien seul ou masquée |
-| Sécurité | changer, désactiver ou activer le mot de passe, se déconnecter |
+| Apparence | prénom, animation d'ouverture « Bonjour », position de To do et Avancement (grand écran), pastille IA (usage Claude, lien seul ou masquée), thème des photos et « Autre photo » |
+| Apps et favoris | favoris (« les plus utilisées » ou 4 apps choisies) ; catégories et apps : ajouter, modifier, réordonner, déplacer, supprimer |
+| Intégrations | clé Unsplash, Prometheus et Grafana, Things (compte, zone affichée, lien), cookie Claude ; un état par intégration |
+| Sécurité | activer, changer ou désactiver le mot de passe, se déconnecter, état des secrets (page ou variable d'environnement), protections |
+| Avancé | ce qui reste dans le fichier de config (nœuds CPU, frise des sondes) |
 
 Les intégrations ont un bouton **Tester** qui vérifie les valeurs enregistrées.
 

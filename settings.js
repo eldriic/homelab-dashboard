@@ -13,7 +13,7 @@ export const SECRETS = {
 
 const GENERAL_DEFAULTS = {
   name: '', unsplashQuery: 'landscape', prometheusUrl: '', grafanaUrl: '', grafanaProbeDashboard: '',
-  thingsArea: '', todoUrl: '', layout: 'bottom',
+  thingsArea: '', todoUrl: '', layout: 'bottom', intro: true,
   aiProvider: 'claude', aiName: '', aiUrl: '',
 };
 
@@ -39,7 +39,7 @@ const httpUrl = (v, label, { required = false } = {}) => {
 export const slugify = s => String(s ?? '').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/æ/g, 'ae').replace(/Æ/g, 'AE').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
-/** Réglages généraux (prénom, Unsplash, Prometheus, Grafana, Things, lien To do). */
+/** Réglages généraux (prénom, animation d'ouverture, Unsplash, Prometheus, Grafana, Things, lien To do). */
 export function validateGeneral(g = {}) {
   if (typeof g !== 'object' || Array.isArray(g)) fail('réglages : objet attendu');
   const todoUrl = str(g.todoUrl, 500, 'Lien To do');
@@ -55,6 +55,7 @@ export function validateGeneral(g = {}) {
     thingsArea: str(g.thingsArea, 60, 'Zone Things'),
     todoUrl,
     layout: g.layout === 'top' ? 'top' : 'bottom',
+    intro: g.intro !== false,
     ...validateAi(g),
   };
 }
@@ -154,6 +155,7 @@ export function effectiveConfig(file, stored, env = process.env) {
     thingsArea: f.thingsArea ?? '',
     todoUrl: f.todoUrl ?? '',
     layout: f.layout === 'top' ? 'top' : 'bottom',
+    intro: f.intro !== false,
     ...(s.general ?? {}),
   };
   const categories = s.categories ?? f.categories ?? [];

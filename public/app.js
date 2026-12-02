@@ -435,8 +435,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { tick(); loadHealth(); loadApps(); loadBackground(); loadTodo(); loadClaude(); }
 });
 mobile.addEventListener?.('change', () => loadBackground(true));
-// paramètres enregistrés (public/settings.js) : on recharge ce qui en dépend
-addEventListener('accueil:settings', () => { loadApps(); loadHealth(); loadTodo(); loadClaude(); loadBackground(true); });
+// retour depuis /parametres par « précédent » (page restaurée du cache) : on recharge pour prendre les réglages
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 // la page reste souvent ouverte : on vérifie le créneau toutes les 5 min, sans recharger si rien n'a changé
 setInterval(loadBackground, 5 * 60_000);
 // et juste après chaque heure pile (5 s de marge si l'horloge du client avance sur celle du serveur)

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" class="pp-page pp-loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<title>Paramètres · Accueil</title>
+<link rel="icon" href="/icon.svg?v=2026-12-02t" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2026-12-02t">
+<link rel="stylesheet" href="/style.css?v=2026-12-02v">
+<link rel="stylesheet" href="/parametres.css?v=2026-12-02c">
+</head>
+<body>
+<div class="bg" id="bg"></div>
+
+<div class="pp">
+  <header class="pp-top">
+    <a class="pp-back" id="ppBack" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="ppBackTxt">Accueil</span></a>
+    <h1 id="ppTitle">Paramètres</h1>
+    <span class="pp-lock" id="ppLock" hidden></span>
+  </header>
+
+  <div class="pp-main">
+    <nav class="pp-nav" id="ppNav" aria-label="Sections des paramètres"></nav>
+    <main class="pp-content set-body" id="setBody" tabindex="-1"><p class="help">Chargement…</p></main>
+  </div>
+
+  <footer class="pp-bar" id="ppBar" hidden>
+    <span class="set-msg" id="setMsg" role="status"></span>
+    <button type="button" class="btn" id="setCancel" disabled>Annuler</button>
+    <button type="button" class="btn primary" id="setSave" disabled>Enregistrer</button>
+  </footer>
+</div>
+
+<script src="/parametres.js?v=2026-12-02c" type="module"></script>
+</body>
+</html>

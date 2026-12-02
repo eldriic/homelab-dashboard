@@ -301,14 +301,11 @@ html.intro .reveal{opacity:0; transform:translateY(18px) scale(.98)}
 html.intro .clock-wrap.reveal{transform:scale(1.06)}
 @media (prefers-reduced-motion:reduce){ .hello{display:none} .reveal{transition:none} }
 
-/* ---------- Paramètres (roue crantée) ---------- */
+/* ---------- Paramètres : roue crantée (lien vers /parametres) et champs de la page ---------- */
 .gear{position:fixed; top:22px; right:60px; z-index:5; width:30px; height:30px; border-radius:50%; border:1px solid var(--line); background:var(--glass);
-  color:var(--txt); display:grid; place-items:center; cursor:pointer; padding:0; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
+  color:var(--txt); text-decoration:none; display:grid; place-items:center; cursor:pointer; padding:0; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
 .gear svg{width:16px; height:16px}
 .gear:hover{background:var(--glass-strong)}
-.set-dlg{width:min(680px, calc(100vw - 32px)); max-height:min(88vh, 900px); background:rgba(14,18,26,.86)}
-.set-body{overflow-y:auto; flex:1; overscroll-behavior:contain; padding:4px 18px 0}
-.set-body section{padding:14px 0 16px; border-bottom:1px solid var(--line)}
 .set-body h4{font-size:12px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:var(--mute); margin-bottom:10px}
 .set-body .fld{display:block; margin:10px 0 0}
 .set-body .fld > span{display:block; font-size:12.5px; color:var(--mute); margin-bottom:5px}
@@ -363,18 +360,13 @@ html.intro .clock-wrap.reveal{transform:scale(1.06)}
 .set-auth .btn{margin-top:14px}
 .set-auth .set-err{margin-top:10px; font-size:13px}
 .pw-form .row{margin-top:10px; flex-wrap:wrap}
-.set-foot{position:sticky; bottom:0; display:flex; gap:8px; align-items:center; padding:12px 0 calc(14px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg, rgba(14,18,26,0), rgba(14,18,26,.96) 30%); margin-top:4px}
 .set-msg{flex:1; font-size:12.5px; color:var(--warn); min-width:0}
 @media (max-width: 760px){
   .gear{top:14px; right:52px}
-  .set-dlg{width:100vw; max-width:100vw; max-height:92vh}
   .app-edit{padding-left:0}
   .set-body .secret .row{flex-wrap:wrap}
   .set-body .secret .row > input{flex:1 1 100%}
 }
-.set-dlg ul.app-list{margin:8px 0; padding:0; overflow:visible; flex:none}
-.set-dlg .app-list li{font-size:14px; padding:6px 0}
 .set-body [hidden]{display:none !important}
 
 /* ---------- To do / Avancement en haut (réglage), grand écran seulement ---------- */
