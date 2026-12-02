@@ -9,6 +9,8 @@ export const SECRETS = {
   thingsEmail: 'THINGS_EMAIL',
   thingsPassword: 'THINGS_PASSWORD',
   claudeSessionKey: 'CLAUDE_SESSION_KEY',
+  githubToken: 'GITHUB_TOKEN',
+  claudeOauthToken: 'CLAUDE_CODE_OAUTH_TOKEN',
 };
 
 const GENERAL_DEFAULTS = {
@@ -133,7 +135,8 @@ export function validateSecret(key, v) {
   if (!(key in SECRETS)) fail(`secret inconnu : ${key}`);
   if (v === null) return null;
   if (typeof v !== 'string') fail(`${key} : texte attendu`);
-  const s = v.trim();
+  // jetons copiés depuis un terminal : les coupures de ligne y insèrent des espaces
+  const s = ['githubToken', 'claudeOauthToken'].includes(key) ? v.replace(/\s+/g, '') : v.trim();
   if (!s) fail(`${key} : vide (pour effacer, utiliser « Effacer »)`);
   if (s.length > 1000) fail(`${key} : trop long`);
   // finit dans des en-têtes HTTP (Authorization, Cookie) : pas de retour ligne ni de « ; »
@@ -168,6 +171,7 @@ export function effectiveConfig(file, stored, env = process.env) {
     categories,
     favorites,
     defaultFavorites: favorites.apps,
+    projects: s.projects ?? f.projects ?? [],
     nodes: f.nodes ?? [],
     statusRows: f.statusRows ?? [],
     probeNames: f.probeNames ?? {},

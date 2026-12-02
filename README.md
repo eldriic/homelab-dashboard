@@ -13,7 +13,7 @@ Page d'accueil auto-hébergée pour un homelab : l'heure, l'état de tes serveur
 - **Apps** rangées par catégories, avec recherche (touche `/`), icônes [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) et pastille de disponibilité vérifiée toutes les 60 s.
 - **4 favoris** en haut : les plus utilisées sur 30 jours, ou 4 apps choisies.
 - **To do** synchronisée avec **Things 3** (lecture, cocher, ajouter, mettre à la corbeille).
-- **Avancement** de projets, à partir d'un simple fichier JSON.
+- **Avancement** des projets choisis : Claude Code analyse chaque dépôt GitHub une fois par jour.
 - **Photo de fond Unsplash**, une par heure, sur le thème de ton choix.
 - **Pastille IA** : jauge d'usage de l'abonnement Claude, simple lien vers une autre IA (ChatGPT, Gemini…), ou rien.
 - **Mise en page** adaptée à l'iPhone, à la tablette et au grand écran. To do et Avancement en haut ou en bas.
@@ -107,13 +107,20 @@ Il faut une clé gratuite : [unsplash.com/oauth/applications](https://unsplash.c
 
 ### Avancement
 
-Accueil lit `data/projets.json` toutes les 10 minutes. Un script de ton choix peut l'écrire :
+Les projets se choisissent dans **Paramètres → Avancement** : un dépôt GitHub par projet, avec un nom et un objectif facultatifs.
 
-```json
-{ "projets": [
-  { "nom": "Domotique", "pourcentage": 72, "url": "https://github.com/…", "analyseLe": "2026-12-02T06:00:00+01:00", "evolution7j": 6 }
-] }
-```
+Chaque jour à 9 h (`PROJETS_HEURE` pour changer), Accueil copie chaque dépôt et lance **Claude Code** en CLI (`claude -p`, inclus dans l'image) :
+
+1. Claude déduit la finalité du projet (ou part de l'objectif que tu as écrit), la découpe en jalons pondérés et vérifie dans le code lesquels sont faits.
+2. Le pourcentage est calculé à partir des poids (fait = 1, en cours = ½). Les analyses suivantes reprennent les mêmes jalons, pour que le chiffre reste comparable d'un jour à l'autre.
+3. Un dépôt sans nouveau commit depuis la veille n'est pas relu : pas d'appel à Claude.
+
+Claude n'a que des outils de lecture (`Read`, `Glob`, `Grep`), sur une copie jetable du dépôt, et ne voit jamais le jeton GitHub. Il faut :
+
+- un jeton d'abonnement créé avec `claude setup-token` (`CLAUDE_CODE_OAUTH_TOKEN`) ;
+- pour des dépôts privés, un jeton GitHub « fine-grained » avec *Contents* en lecture seule (`GITHUB_TOKEN`).
+
+Si le serveur était arrêté à 9 h, l'analyse se fait au démarrage suivant. Pour la relancer à la main : `docker kill -s USR2 accueil`. Le résultat est dans `data/projets.json`, l'historique (évolution sur 7 jours) dans `data/projets-historique.json`.
 
 Sans Things, `data/todo.json` sert de liste de tâches en lecture seule :
 
@@ -129,7 +136,7 @@ Sans Things, `data/todo.json` sert de liste de tâches en lecture seule :
 | `POST /api/click` | compte un clic (favoris automatiques) |
 | `GET /api/health` | graphique CPU et frise des sondes |
 | `GET /api/background` · `POST /api/background/next` | photo de l'heure · autre photo |
-| `GET /api/projects` | avancement |
+| `GET /api/projects` | avancement (projets suivis et dernière analyse) |
 | `GET /api/todo` · `POST /api/todo` · `/complete` · `/trash` | tâches Things |
 | `GET /api/claude` | pastille IA |
 | `GET /api/settings/status` | configuré ? sans mot de passe ? connecté ? |

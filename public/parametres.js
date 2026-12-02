@@ -1,4 +1,4 @@
-// Page Paramètres (/parametres) : Apparence, Apps et favoris, Intégrations, Sécurité, Avancé.
+// Page Paramètres (/parametres) : Apparence, Apps et favoris, Avancement, Intégrations, Sécurité, Avancé.
 // Une section à la fois (#apparence…) ; sur iPhone, la page s'ouvre sur la liste des sections.
 // Les secrets ne sont jamais relus : le serveur dit seulement s'ils sont configurés.
 const $ = id => document.getElementById(id);
@@ -22,6 +22,7 @@ const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const SECTIONS = [
   { id: 'apparence', title: 'Apparence', icon: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>') },
   { id: 'apps', title: 'Apps et favoris', icon: svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>') },
+  { id: 'avancement', title: 'Avancement', icon: svg('<path d="M4 7h16M4 12h16M4 17h16" opacity=".35"/><path d="M4 7h11M4 12h6M4 17h14"/>') },
   { id: 'integrations', title: 'Intégrations', icon: svg('<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>') },
   { id: 'securite', title: 'Sécurité', icon: svg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>') },
   { id: 'avance', title: 'Avancé', icon: svg('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>') },
@@ -33,6 +34,8 @@ const SECRET_LABELS = {
   thingsEmail: 'E-mail Things Cloud',
   thingsPassword: 'Mot de passe Things Cloud',
   claudeSessionKey: 'Cookie sessionKey de claude.ai',
+  githubToken: 'Jeton GitHub (lecture des dépôts)',
+  claudeOauthToken: 'Jeton Claude Code (claude setup-token)',
 };
 const iconPreview = icon => (!icon ? '' : /^https:\/\//.test(icon) ? icon
   : /^http:\/\//.test(icon) ? '' : `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/${icon}.png`);
@@ -41,18 +44,21 @@ let data = null;     // dernier état renvoyé par le serveur
 let draft = null;    // modifications en cours
 let editing = null;  // { ci, ai } : app ouverte en édition
 let bgInfo = null;   // photo du moment (aperçu)
+let projInfo = null; // dernière analyse des projets (pourcentages, erreurs)
+let projEditing = null; // index du projet ouvert en édition
 
 const clone = o => structuredClone(o);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function resetDraft() {
-  draft = { general: clone(data.general), favorites: clone(data.favorites), categories: clone(data.categories), secrets: {} };
-  editing = null;
+  draft = { general: clone(data.general), favorites: clone(data.favorites), categories: clone(data.categories), projects: clone(data.projects ?? []), secrets: {} };
+  editing = null; projEditing = null;
 }
 /** Nombre de réglages modifiés (0 = rien à enregistrer, même après un aller-retour). */
 function changes() {
   if (!draft) return 0;
   const g = Object.keys(draft.general).filter(k => !same(draft.general[k], data.general[k])).length;
-  return g + !same(draft.favorites, data.favorites) + !same(draft.categories, data.categories) + Object.keys(draft.secrets).length;
+  return g + !same(draft.favorites, data.favorites) + !same(draft.categories, data.categories)
+    + !same(draft.projects, data.projects ?? []) + Object.keys(draft.secrets).length;
 }
 function refreshBar(msg, cls = '') {
   const n = changes();
@@ -83,6 +89,7 @@ function navSub(id) {
   return {
     apparence: draft.general.name ? `Bonjour ${draft.general.name}` : 'Prénom, disposition, fond',
     apps: `${n} app${n > 1 ? 's' : ''} · ${draft.categories.length} catégorie${draft.categories.length > 1 ? 's' : ''}`,
+    avancement: draft.projects.length ? `${draft.projects.length} projet${draft.projects.length > 1 ? 's' : ''} · analyse quotidienne` : 'Aucun projet suivi',
     integrations: integrationsState(),
     securite: data.auth === 'open' ? 'Sans mot de passe' : 'Protégé par mot de passe',
     avance: 'Fichier de config',
@@ -232,6 +239,66 @@ function secApps() {
     <button type="button" class="btn" data-act="cat-add">+ Ajouter une catégorie</button>`;
 }
 
+const repoName = r => String(r ?? '').replace(/^https?:\/\/(www\.)?github\.com\//, '').replace(/\.git$/, '').replace(/\/+$/, '');
+const projAnalysis = p => projInfo?.projets?.find(x => x.repo.toLowerCase() === repoName(p.repo).toLowerCase());
+function projState(p) {
+  const a = projAnalysis(p);
+  if (!a) return pill('nouveau', '');
+  if (a.attente) return a.erreur ? pill('échec', 'warn') : pill('en attente', '');
+  return pill(`${a.pourcentage} %`, a.erreur ? 'warn' : 'ok');
+}
+function projDetail(p) {
+  const a = projAnalysis(p);
+  if (!a) return '';
+  const when = a.analyseLe ? new Date(a.analyseLe).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  return `${a.erreur ? `<p class="fld warn-box">Dernière analyse en échec : ${esc(a.erreur)}</p>` : ''}
+    ${a.finalite ? `<div class="proj-ana">
+      <p><b>Finalité</b> ${esc(a.finalite)}</p>
+      ${a.resume ? `<p><b>Où en est-on</b> ${esc(a.resume)}</p>` : ''}
+      ${a.prochaine ? `<p><b>Ensuite</b> ${esc(a.prochaine)}</p>` : ''}
+      <ul class="jalons">${(a.jalons ?? []).map(j => `<li class="${esc(j.etat)}"><i aria-hidden="true"></i><span>${esc(j.titre)}</span><small title="poids">${j.poids}</small></li>`).join('')}</ul>
+      <small>Analysé le ${esc(when)}${a.inchange ? ' · aucun commit depuis, Claude n’a pas relu' : ''}. Rond plein = fait, demi = en cours ; le nombre est le poids du jalon.</small>
+    </div>` : ''}`;
+}
+function secAvancement() {
+  const s = data.secrets;
+  const list = draft.projects.map((p, i) => {
+    const open = projEditing === i;
+    const name = p.nom || repoName(p.repo).split('/')[1] || 'Nouveau projet';
+    return `<li class="${open ? 'open' : ''}">
+      <div class="row">
+        <button type="button" class="app-sum" data-act="proj-edit" data-pi="${i}" aria-expanded="${open}"><b>${esc(name)} ${projState(p)}</b><small>${esc(repoName(p.repo) || 'dépôt à renseigner')}</small></button>
+        <button type="button" class="ib" data-act="proj-up" data-pi="${i}" aria-label="Monter ${esc(name)}" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="ib" data-act="proj-down" data-pi="${i}" aria-label="Descendre ${esc(name)}" ${i === draft.projects.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="ib del" data-act="proj-del" data-pi="${i}" aria-label="Retirer ${esc(name)}">×</button>
+      </div>
+      ${open ? `<div class="app-edit">
+        <label class="fld"><span>Dépôt GitHub</span><input data-proj="repo" type="url" value="${esc(p.repo)}" placeholder="https://github.com/compte/depot" autocomplete="off" spellcheck="false"></label>
+        <label class="fld"><span>Nom affiché</span><input data-proj="nom" value="${esc(p.nom ?? '')}" maxlength="40" placeholder="facultatif : nom du dépôt sinon"></label>
+        <label class="fld"><span>Objectif</span><textarea data-proj="objectif" rows="2" maxlength="400" placeholder="facultatif : ce que doit être le projet une fois fini">${esc(p.objectif ?? '')}</textarea>
+          <small>Sans objectif, Claude déduit la finalité du README et du code. Avec, il mesure par rapport à ce que tu écris.</small></label>
+        ${projDetail(p)}
+        <div class="row end"><button type="button" class="btn" data-act="proj-done">OK</button></div>
+      </div>` : ''}
+    </li>`;
+  }).join('');
+  const next = projInfo?.prochaine ? new Date(projInfo.prochaine).toLocaleString('fr-FR', { weekday: 'long', hour: 'numeric', minute: '2-digit' }) : '';
+  const hour = projInfo?.prochaine ? `${new Date(projInfo.prochaine).getHours()} h` : '9 h';
+  return card('Projets suivis', `
+      <ul class="app-list proj-list">${list}
+        <li class="add"><button type="button" class="btn ghost" data-act="proj-add" ${draft.projects.length >= 12 ? 'disabled' : ''}>+ Ajouter un projet</button></li>
+      </ul>`, pill(`${draft.projects.length} / 12`, ''))
+  + `<p class="help grp-note">Chaque jour à ${hour}, Claude lit chaque dépôt, en déduit la finalité et des jalons pondérés, puis vérifie dans le code lesquels sont faits.
+      Les jalons restent les mêmes d’un jour à l’autre : le pourcentage ne bouge que si le code avance, et un dépôt sans nouveau commit n’est pas relu.
+      Un projet ajouté est analysé à l’échéance suivante${next ? ` (${esc(next)})` : ''}.</p>`
+  + card('Accès · GitHub et Claude', `
+      ${secretField('githubToken', 'github')}
+      <small class="fld help">Dépôts privés : jeton <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">« fine-grained »</a> avec « Contents » en lecture seule sur les dépôts suivis. Inutile pour des dépôts publics.</small>
+      ${secretField('claudeOauthToken', 'claudecli')}
+      <small class="fld help">Créé avec <code>claude setup-token</code> sur un ordinateur où Claude Code est installé ; l’analyse passe par ton abonnement. Claude n’a que des outils de lecture, sur une copie jetable du dépôt.</small>`,
+    okIf(s.claudeOauthToken));
+}
+
 function secIntegrations() {
   const g = draft.general, s = data.secrets;
   return card('Fond d’écran · Unsplash', `
@@ -300,7 +367,7 @@ function secAvance() {
       <small class="fld help">Ces réglages (<code>nodes</code>, <code>statusRows</code>, <code>probeNames</code>) se modifient dans le fichier, puis redémarrage du conteneur.</small>`);
 }
 
-const RENDER = { apparence: secApparence, apps: secApps, integrations: secIntegrations, securite: secSecurite, avance: secAvance };
+const RENDER = { apparence: secApparence, apps: secApps, avancement: secAvancement, integrations: secIntegrations, securite: secSecurite, avance: secAvance };
 
 function render({ keepScroll = true } = {}) {
   renderHeader();
@@ -375,7 +442,12 @@ async function loadBg() {
   if (data && current() === 'apparence') render();
 }
 
-addEventListener('hashchange', () => { editing = null; render({ keepScroll: false }); body.focus({ preventScroll: true }); });
+async function loadProjInfo() {
+  try { projInfo = await api('/api/projects'); } catch { projInfo = null; }
+  if (data && current() === 'avancement') render();
+}
+
+addEventListener('hashchange', () => { editing = null; projEditing = null; render({ keepScroll: false }); body.focus({ preventScroll: true }); });
 mobile.addEventListener('change', () => render());
 $('ppBack').addEventListener('click', e => {
   if ($('ppBack').getAttribute('href') === '#') { e.preventDefault(); history.pushState(null, '', location.pathname); render({ keepScroll: false }); }
@@ -436,6 +508,13 @@ body.addEventListener('input', e => {
     if (t.value.trim()) draft.secrets[t.dataset.secret] = t.value.trim();
     else delete draft.secrets[t.dataset.secret];
   } else if (t.dataset.catName) draft.categories[+t.dataset.catName].name = t.value;
+  else if (t.dataset.proj && projEditing !== null) {
+    const p = draft.projects[projEditing];
+    const k = t.dataset.proj;
+    if (k === 'repo') p.repo = t.value.trim(); else if (t.value.trim()) p[k] = t.value; else delete p[k];
+    const sum = body.querySelector('li.open .app-sum');
+    if (sum && k !== 'objectif') sum.innerHTML = `<b>${esc(p.nom || repoName(p.repo).split('/')[1] || 'Nouveau projet')} ${projState(p)}</b><small>${esc(repoName(p.repo) || 'dépôt à renseigner')}</small>`;
+  }
   else if (t.dataset.app && editing) {
     const a = draft.categories[editing.ci].apps[editing.ai];
     const k = t.dataset.app;
@@ -477,7 +556,8 @@ body.addEventListener('click', async e => {
   }
   if (!draft) return;
   if (b.dataset.test) return test(b);
-  const ci = +b.dataset.ci, ai = +b.dataset.ai;
+  const ci = +b.dataset.ci, ai = +b.dataset.ai, pi = +b.dataset.pi;
+  const projs = draft.projects;
   const cats = draft.categories;
   switch (b.dataset.act) {
     case 'cat-add': cats.push({ name: '', apps: [] }); editing = null; break;
@@ -496,6 +576,14 @@ body.addEventListener('click', async e => {
     case 'app-del':
       if (!confirm(`Supprimer « ${cats[ci].apps[ai].name || 'cette app'} » ?`)) return;
       cats[ci].apps.splice(ai, 1); editing = null; break;
+    case 'proj-add': projs.push({ repo: '' }); projEditing = projs.length - 1; break;
+    case 'proj-edit': projEditing = projEditing === pi ? null : pi; break;
+    case 'proj-done': projEditing = null; break;
+    case 'proj-up': swap(projs, pi, pi - 1); projEditing = null; break;
+    case 'proj-down': swap(projs, pi, pi + 1); projEditing = null; break;
+    case 'proj-del':
+      if (!confirm(`Retirer « ${projs[pi].nom || repoName(projs[pi].repo) || 'ce projet'} » de l’avancement ?`)) return;
+      projs.splice(pi, 1); projEditing = null; break;
     case 'secret-clear': draft.secrets[b.dataset.key] = null; break;
     case 'bg-next': return nextBg(b);
     case 'pw-off': {
@@ -552,12 +640,14 @@ $('setSave').addEventListener('click', async () => {
     data = await api('/api/settings', {
       general: draft.general,
       categories: draft.categories,
+      projects: draft.projects.filter(p => p.repo.trim()),
       favorites: { mode: draft.favorites.mode, apps: draft.favorites.apps.filter(Boolean) },
       secrets: draft.secrets,
     });
     resetDraft();
     render();
     refreshBar('Enregistré', 'good');
+    loadProjInfo();
     if (bgChanged) fetch('/api/background/next', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Accueil': '1' }, body: '{}' })
       .then(loadBg).catch(() => {});
   } catch (err) {
@@ -569,3 +659,4 @@ $('setSave').addEventListener('click', async () => {
 
 load();
 loadBg();
+loadProjInfo();

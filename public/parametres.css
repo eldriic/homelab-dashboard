@@ -137,3 +137,23 @@ html.pp-auth .pp-nav{display:none}
 .set-body .card > .fav-pick .fld{margin-top:6px}
 @media (max-width: 760px){ .set-body .card > .fav-pick{padding:0 14px 12px} }
 @media (max-width: 760px){ html.pp-menu .pp-bar.clean{display:none} }
+
+/* avancement */
+.set-body textarea{width:100%; min-width:0; padding:9px 11px; border-radius:10px; border:1px solid var(--line); resize:vertical;
+  background:rgba(255,255,255,.07); color:var(--txt); font:inherit; font-size:16px; line-height:1.4; outline:none}
+.set-body textarea:focus{border-color:rgba(255,255,255,.4); background-color:rgba(255,255,255,.11)}
+.pp .proj-list .app-edit{padding-left:2px}
+.pp .proj-list .app-sum b .pill{font-weight:500}
+.set-body .grp-note{margin:-12px 4px 22px}
+.set-body .proj-ana{margin-top:14px; padding:12px 14px; border-radius:11px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08)}
+.set-body .proj-ana p{margin:0 0 8px; font-size:13.5px; line-height:1.45}
+.set-body .proj-ana p b{display:block; font-size:11.5px; font-weight:500; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px}
+.set-body .jalons{list-style:none; margin:10px 0 4px; padding:0}
+.set-body .jalons li{display:flex; align-items:flex-start; gap:9px; padding:5px 0; font-size:13.5px; line-height:1.35; border-top:1px solid rgba(255,255,255,.06)}
+.set-body .jalons li:first-child{border-top:0}
+.set-body .jalons span{flex:1; min-width:0}
+.set-body .jalons small{margin:0; font-variant-numeric:tabular-nums}
+.set-body .jalons i{flex:none; width:13px; height:13px; margin-top:2px; border-radius:50%; border:1.5px solid var(--mute)}
+.set-body .jalons .fait i{background:var(--ok); border-color:var(--ok)}
+.set-body .jalons .en_cours i{border-color:var(--ok); background:linear-gradient(90deg, var(--ok) 50%, transparent 50%)}
+.set-body .jalons .a_faire span{color:var(--mute)}

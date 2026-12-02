@@ -74,7 +74,12 @@ test('effectiveConfig : réglages > fichier > environnement', () => {
   assert.equal(secretValue({ secrets: { unsplashKey: 'page' } }, 'unsplashKey', env), 'page');
   assert.equal(secretValue({}, 'unsplashKey', env), 'envkey');
   assert.deepEqual(secretStatus({ secrets: { thingsEmail: 'x' } }, env),
-    { unsplashKey: 'env', thingsEmail: 'settings', thingsPassword: null, claudeSessionKey: null });
+    { unsplashKey: 'env', thingsEmail: 'settings', thingsPassword: null, claudeSessionKey: null, githubToken: null, claudeOauthToken: null });
+});
+
+test('validateSecret : espaces retirés des jetons copiés d’un terminal', () => {
+  assert.equal(validateSecret('claudeOauthToken', ' sk-ant-oat01-abc  def\n'), 'sk-ant-oat01-abcdef');
+  assert.equal(validateSecret('githubToken', 'github_pat_1 2'), 'github_pat_12');
 });
 
 test('mot de passe : scrypt, vérification, longueur minimale', async () => {

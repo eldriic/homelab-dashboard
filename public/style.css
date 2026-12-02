@@ -379,3 +379,5 @@ html.intro .clock-wrap.reveal{transform:scale(1.06)}
 .warn-box{color:var(--warn) !important; border:1px solid rgba(255,200,87,.35); border-radius:10px; padding:8px 10px}
 .cu.lien .cu-bar, .cu.lien .cu-week{display:none}
 .cu.lien .cu-line{font-size:14px; padding:4px 12px; border:1px solid var(--line); border-radius:99px; background:var(--glass); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px)}
+.proj.wait .proj-row span:first-child{opacity:.75}
+.projects-empty a, #projects .empty a{color:inherit}

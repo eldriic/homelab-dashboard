@@ -8,6 +8,7 @@ import {
   addClick, topFavorites, statusCells, probeList, alignedRange, iconUrl, withUtm, hourKey, claudeUsage,
 } from './lib.js';
 import { createThings, HttpError } from './things.js';
+import { createProjects, validateProjects, ProjectError } from './projets.js';
 import {
   SettingsError, effectiveConfig, secretValue, secretStatus, validateGeneral, validateCategories,
   validateFavorites, validateSecret, hashPassword, verifyPassword, checkNewPassword, createGuard, readCookie,
@@ -54,6 +55,12 @@ const makeThings = () => createThings({
   readJson, writeJson, log,
 });
 let things = makeThings();
+
+// ---------- avancement des projets (analyse quotidienne par Claude) ----------
+const projects = createProjects({
+  dataDir: DATA, getList: () => config.projects, getSecret: secret,
+  readJson, writeJson, log, hour: Number(process.env.PROJETS_HEURE ?? 9),
+});
 
 // ---------- usage Claude (endpoint web de claude.ai, non officiel) ----------
 // Cache 2 min ; en cas d'erreur on garde la dernière valeur. Cookie refusé = on arrête
@@ -373,6 +380,7 @@ function settingsView() {
     general: config.general,
     favorites: config.favorites,
     categories: config.categories,
+    projects: config.projects,
     secrets: secretStatus(stored),
     auth: authOpen() ? 'open' : 'password',
     advanced: { nodes: config.nodes.length, statusRows: config.statusRows.length, configFile: CONFIG_FILE },
@@ -384,6 +392,7 @@ async function saveSettings(body) {
   const before = { email: secret('thingsEmail'), password: secret('thingsPassword'), area: config.thingsArea, claude: secret('claudeSessionKey') };
   if (body.general !== undefined) next.general = validateGeneral(body.general);
   if (body.categories !== undefined) next.categories = validateCategories(body.categories);
+  if (body.projects !== undefined) next.projects = validateProjects(body.projects);
   const ids = (next.categories ?? config.categories).flatMap(c => c.apps.map(a => a.id));
   if (body.favorites !== undefined) next.favorites = validateFavorites(body.favorites, ids);
   else if (next.favorites) next.favorites = { ...next.favorites, apps: next.favorites.apps.filter(id => ids.includes(id)) };
@@ -429,6 +438,8 @@ async function testIntegration(what) {
       const l = await things.list();
       return { ok: true, message: `${l.items.length} tâches dans ${l.vue}${l.erreur ? ` (${l.erreur})` : ''}` };
     }
+    if (what === 'github') return await projects.testGithub();
+    if (what === 'claudecli') return await projects.testClaude();
     if (what === 'claude') {
       if (!secret('claudeSessionKey')) return { ok: false, message: 'clé non configurée' };
       claude.at = 0; claude.pauseUntil = 0;
@@ -513,7 +524,7 @@ const routes = {
   'GET /api/background': async () => (await background()) ?? {},
   // nouvelle photo à la demande ; elle reste jusqu'à l'heure suivante
   'POST /api/background/next': async req => { await jsonBody(req); return (await background(true)) ?? {}; },
-  'GET /api/projects': async () => readJson(path.join(DATA, 'projets.json'), { projets: [] }),
+  'GET /api/projects': async () => projects.view(),
   'GET /api/todo': async () => {
     const fromThings = await things.list();
     if (fromThings) return { ...fromThings, url: config.todoUrl || fromThings.url };
@@ -579,7 +590,7 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     if (e.code === 'ENOENT') return send(res, 404, { error: 'introuvable' });
     if (e instanceof HttpError) return send(res, e.status, { error: e.message });
-    if (e instanceof SettingsError) return send(res, 400, { error: e.message });
+    if (e instanceof SettingsError || e instanceof ProjectError) return send(res, 400, { error: e.message });
     log(req.method, url.pathname, e.message);
     send(res, 502, { error: e.message });
   }
@@ -588,6 +599,9 @@ const server = http.createServer(async (req, res) => {
 await refreshStatus();
 setInterval(refreshStatus, 60_000).unref();
 background().catch(() => {});
+projects.schedule().catch(e => log('avancement :', e.message));
+// analyse hors planning, pour l'administrateur du serveur : docker kill -s USR2 accueil
+process.on('SIGUSR2', () => projects.runAll('signal USR2').catch(e => log('avancement :', e.message)));
 server.listen(PORT, () => log(`accueil sur :${PORT} — Prometheus ${promUrl() || 'non'} — Unsplash ${secret('unsplashKey') ? 'oui' : 'non'} — Things ${things.enabled ? 'oui' : 'non'}`));
 
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => server.close(() => process.exit(0)));

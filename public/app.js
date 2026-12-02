@@ -262,22 +262,35 @@ function ago(iso) {
   if (days === 1) return 'analysé hier';
   return `analysé il y a ${days} j`;
 }
+function nextLabel(iso) {
+  if (!iso) return 'à la prochaine analyse';
+  const d = new Date(iso), t = new Date();
+  const h = `${d.getHours()} h`;
+  return d.toDateString() === t.toDateString() ? `aujourd’hui à ${h}` : `demain à ${h}`;
+}
 async function loadProjects() {
   let data;
   try { data = await getJson('/api/projects'); } catch { data = { projets: [] }; }
   const list = data.projets ?? [];
   if (!list.length) {
-    $('projects').innerHTML = `<p class="empty">En attente de la première analyse des dépôts GitHub.</p>`;
+    $('projects').innerHTML = `<p class="empty">Aucun projet suivi. Ajoute un dépôt GitHub dans <a href="/parametres#avancement">Paramètres</a>.</p>`;
     return;
   }
   $('projects').innerHTML = list.map(p => {
-    const pct = Math.max(0, Math.min(100, Math.round(Number(p.pourcentage) || 0)));
-    const evo = Number.isFinite(p.evolution7j) ? (p.evolution7j === 0 ? 'stable' : `${p.evolution7j > 0 ? '+' : ''}${p.evolution7j} % sur 7 j`) : '';
     const name = p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.nom)}</a>` : esc(p.nom);
-    return `<div class="proj">
+    if (p.attente) {
+      return `<div class="proj wait">
+        <div class="proj-row"><span>${name}</span><span>–</span></div>
+        <div class="bar"><i style="width:0"></i></div>
+        <small>${p.erreur ? `analyse en échec : ${esc(p.erreur)}` : `${data.enCours ? 'analyse en cours' : `première analyse ${nextLabel(data.prochaine)}`}`}</small></div>`;
+    }
+    const pct = Math.max(0, Math.min(100, Math.round(Number(p.pourcentage) || 0)));
+    const evo = Number.isFinite(p.evolution7j) ? (p.evolution7j === 0 ? 'stable sur 7 j' : `${p.evolution7j > 0 ? '+' : ''}${p.evolution7j} % sur 7 j`) : '';
+    const tip = [p.finalite && `But : ${p.finalite}`, p.resume, p.prochaine && `Ensuite : ${p.prochaine}`].filter(Boolean).join('\n');
+    return `<div class="proj" title="${esc(tip)}">
       <div class="proj-row"><span>${name}</span><span>${pct} %</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <small>${[ago(p.analyseLe), evo].filter(Boolean).join(' · ')}</small></div>`;
+      <small>${[ago(p.analyseLe), evo, p.erreur && 'dernière analyse en échec'].filter(Boolean).join(' · ')}</small></div>`;
   }).join('');
 }
 
