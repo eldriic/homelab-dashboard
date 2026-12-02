@@ -1,0 +1,7 @@
+node_modules/
+data/
+.env
+config/accueil.json
+*.local.md
+.DS_Store
+*.tmp

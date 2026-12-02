@@ -1,0 +1,15 @@
+# Accueil : `docker compose up -d --build`, puis http://<serveur>:7575 et la roue crantée.
+services:
+  accueil:
+    build: .
+    image: accueil:local
+    container_name: accueil
+    restart: unless-stopped
+    ports:
+      - "7575:3000"
+    env_file:               # facultatif : tout se règle aussi dans la page (voir .env.example)
+      - path: .env
+        required: false
+    volumes:
+      - ./config:/config:ro # éditer accueil.json puis : docker restart accueil
+      - ./data:/data        # clicks.json, background.json, projets.json, todo.json, things-state.json

@@ -1,0 +1,18 @@
+{
+  "name": "accueil",
+  "version": "1.0.0",
+  "description": "Page d'accueil auto-hébergée : horloge, état des services, apps, To do et photo du jour, tout se règle dans la page",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/",
+    "dev": "node --import ./dev/fake-things.mjs --import ./dev/fake-claude.mjs server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vanpana/things-ts-sdk": "0.1.1"
+  }
+}

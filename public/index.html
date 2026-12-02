@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr" class="intro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Accueil</title>
+<link rel="icon" href="/icon.svg?v=2026-12-02t" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2026-12-02t">
+<script>/* pas d'intro si l'utilisateur limite les animations */
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.remove('intro');
+/* filet : si intro.js ne charge pas, la page ne reste pas masquée */
+setTimeout(() => { if (!window.__introOk) document.documentElement.classList.remove('intro'); }, 6000);</script>
+<link rel="stylesheet" href="/style.css?v=2026-12-02u">
+</head>
+<body>
+<div class="bg" id="bg"></div>
+
+<!-- Accueil animé : « Bonjour [prénom] », puis la page se dévoile -->
+<div class="hello" id="hello" aria-hidden="true">
+  <p class="hello-txt"><span class="w1">Bonjour</span> <span class="w2">__NAME__</span></p>
+</div>
+
+<button type="button" class="gear reveal" id="gearBtn" style="--d:6" aria-label="Paramètres" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+
+<div class="info reveal" id="info" style="--d:6">
+  <button type="button" aria-label="Infos sur l'image" aria-expanded="false" id="infoBtn">i</button>
+  <div class="pop panel" id="infoPop">Pas d'image aujourd'hui.</div>
+</div>
+
+<section class="hero">
+  <!-- Usage de l'abonnement Claude : clic = nouvelle discussion -->
+  <a class="cu reveal" id="cu" href="https://claude.ai/new" target="_blank" rel="noopener" hidden style="--d:6">
+    <span class="cu-line"><b id="cuName">Claude</b> <span id="cuPct">–</span><span class="cu-reset" id="cuReset"></span></span>
+    <span class="cu-bar"><i id="cuBar"></i></span>
+    <span class="cu-week" id="cuWeek"></span>
+  </a>
+  <div class="center">
+    <div class="clock-wrap reveal" style="--d:0">
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+    </div>
+
+    <div class="graphs">
+      <div class="graph panel reveal" style="--d:1">
+        <div class="graph-head"><h2>Charge des nœuds · 24 h</h2><b id="cpuNow">–</b></div>
+        <svg id="g1" viewBox="0 0 300 86" preserveAspectRatio="none" role="img" aria-label="Charge CPU des nœuds sur 24 h"></svg>
+        <div class="legend" id="g1legend"></div>
+      </div>
+      <div class="graph panel reveal probe-open" style="--d:2" id="probeTile" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Détail des services">
+        <div class="graph-head"><h2>Services · 24 h</h2><b id="probeNow">–</b></div>
+        <div class="status-grid" id="g2"></div>
+      </div>
+    </div>
+
+    <nav class="fav reveal" style="--d:3" id="fav" aria-label="Apps les plus utilisées"></nav>
+  </div>
+
+  <aside class="progress panel reveal" style="--d:4">
+    <h2>Avancement</h2>
+    <div id="projects"></div>
+  </aside>
+
+  <aside class="todo panel reveal" style="--d:4">
+    <a class="title" id="todoTitle"><h2>To do</h2><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".7"><path d="M4 2l4 4-4 4"/></svg></a>
+    <ul id="todo"></ul>
+    <form class="todo-add" hidden autocomplete="off">
+      <input maxlength="200" placeholder="Ajouter à Aujourd’hui…" aria-label="Nouvelle tâche Things">
+    </form>
+    <p class="todo-msg" hidden></p>
+  </aside>
+
+  <!-- Toutes les tâches de la zone Things : ouvert par le titre « To do » -->
+  <dialog id="todoDlg" class="todo todo-dlg panel" aria-labelledby="todoDlgTitle">
+    <header>
+      <h3 id="todoDlgTitle">To do</h3>
+      <a id="todoDlgThings" class="open-things">Ouvrir dans Things</a>
+      <button type="button" class="close" aria-label="Fermer">×</button>
+    </header>
+    <ul id="todoAll"></ul>
+    <form class="todo-add" hidden autocomplete="off">
+      <input maxlength="200" placeholder="Ajouter…" aria-label="Nouvelle tâche Things">
+    </form>
+    <p class="todo-msg" hidden></p>
+  </dialog>
+
+  <!-- Détail des sondes Blackbox : ouvert par la tuile « Services », chaque ligne mène à Grafana -->
+  <dialog id="probeDlg" class="todo-dlg probe-dlg panel" aria-labelledby="probeDlgTitle">
+    <header>
+      <h3 id="probeDlgTitle">Services</h3>
+      <a id="probeDlgGrafana" class="open-things" target="_blank" rel="noopener">Grafana</a>
+      <button type="button" class="close" aria-label="Fermer">×</button>
+    </header>
+    <div class="probe-list" id="probeList"></div>
+  </dialog>
+
+  <!-- Paramètres : protégés par un mot de passe créé au premier passage -->
+  <dialog id="setDlg" class="todo-dlg set-dlg panel" aria-labelledby="setDlgTitle">
+    <header>
+      <h3 id="setDlgTitle">Paramètres</h3>
+      <button type="button" class="close" aria-label="Fermer">×</button>
+    </header>
+    <div class="set-body" id="setBody"></div>
+  </dialog>
+
+  <div class="down reveal" style="--d:5"><a href="#apps" aria-label="Toutes les apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 9l7 7 7-7"/></svg></a></div>
+</section>
+
+<section class="apps" id="apps">
+  <div class="apps-inner">
+    <div class="apps-top"><h1>Toutes les apps</h1><input class="search" id="search" type="search" placeholder="Rechercher une app…  ( / )" autocomplete="off"></div>
+    <div id="cats"></div>
+  </div>
+</section>
+
+<script src="/intro.js?v=2026-12-02e" defer></script>
+<script src="/app.js?v=2026-12-02u" type="module"></script>
+<script src="/settings.js?v=2026-12-02u" type="module"></script>
+</body>
+</html>
