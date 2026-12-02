@@ -15,7 +15,7 @@ export const SECRETS = {
 
 const GENERAL_DEFAULTS = {
   name: '', unsplashQuery: 'landscape', prometheusUrl: '', grafanaUrl: '', grafanaProbeDashboard: '',
-  thingsArea: '', todoUrl: '', layout: 'bottom', intro: true,
+  thingsArea: '', todoUrl: '', layout: 'bottom', intro: true, darkBg: false,
   aiProvider: 'claude', aiName: '', aiUrl: '',
 };
 
@@ -58,6 +58,7 @@ export function validateGeneral(g = {}) {
     todoUrl,
     layout: g.layout === 'top' ? 'top' : 'bottom',
     intro: g.intro !== false,
+    darkBg: g.darkBg === true,
     ...validateAi(g),
   };
 }
@@ -159,6 +160,7 @@ export function effectiveConfig(file, stored, env = process.env) {
     todoUrl: f.todoUrl ?? '',
     layout: f.layout === 'top' ? 'top' : 'bottom',
     intro: f.intro !== false,
+    darkBg: f.darkBg === true,
     ...(s.general ?? {}),
   };
   const categories = s.categories ?? f.categories ?? [];

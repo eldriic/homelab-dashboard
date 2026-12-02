@@ -11,6 +11,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2026-12-02t">
 <script>/* pas d'intro si l'utilisateur limite les animations */
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.remove('intro');
+/* ni au retour des Paramètres (marque posée par parametres.js en quittant la page) */
+try { const t = +sessionStorage.getItem('accueil:skipIntro'); sessionStorage.removeItem('accueil:skipIntro');
+  if (Date.now() - t < 30000) document.documentElement.classList.remove('intro'); } catch {}
 /* filet : si intro.js ne charge pas, la page ne reste pas masquée */
 setTimeout(() => { if (!window.__introOk) document.documentElement.classList.remove('intro'); }, 6000);</script>
 <link rel="stylesheet" href="/style.css?v=2026-12-02w">

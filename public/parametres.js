@@ -161,6 +161,7 @@ function secApparence() {
           <small>${bgInfo?.author ? `Photo de ${esc(bgInfo.author)} sur Unsplash · change toutes les heures` : `Clé Unsplash ${data.secrets.unsplashKey ? 'configurée' : 'à configurer'} <a href="#integrations">dans Intégrations</a>`}</small></div>
         <button type="button" class="btn" data-act="bg-next" ${data.secrets.unsplashKey ? '' : 'disabled'}>Autre photo</button>
       </div>
+      ${toggle('Fonds sombres', 'darkBg', g.darkBg === true, 'Photos à dominante sombre, pour le soir. En le coupant, tu retrouves la photo normale du moment.')}
       ${field('Thème des photos', 'unsplashQuery', g.unsplashQuery, { ph: 'landscape, mountains, travel…', help: 'Mots-clés Unsplash, en anglais de préférence.' })}`);
 }
 
@@ -462,6 +463,8 @@ $('ppBack').addEventListener('click', e => {
   if ($('ppBack').getAttribute('href') === '#') { e.preventDefault(); history.pushState(null, '', location.pathname); render({ keepScroll: false }); }
 });
 addEventListener('beforeunload', e => { if (changes()) e.preventDefault(); });
+// En revenant sur l'accueil depuis ici, pas d'animation « Bonjour » (lu et effacé par index.html)
+addEventListener('pagehide', () => { try { sessionStorage.setItem('accueil:skipIntro', Date.now()); } catch {} });
 
 // ---------- formulaires (connexion, mot de passe) ----------
 body.addEventListener('submit', async e => {
@@ -645,6 +648,7 @@ $('setSave').addEventListener('click', async () => {
   const b = $('setSave');
   b.disabled = true; refreshBar('Enregistrement…');
   const bgChanged = draft.general.unsplashQuery !== data.general.unsplashQuery || 'unsplashKey' in draft.secrets;
+  const darkChanged = draft.general.darkBg !== data.general.darkBg;
   try {
     // les id des nouvelles apps sont tirés du nom côté serveur ; les favoris « — » sont retirés
     data = await api('/api/settings', {
@@ -660,6 +664,7 @@ $('setSave').addEventListener('click', async () => {
     loadProjInfo();
     if (bgChanged) fetch('/api/background/next', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Accueil': '1' }, body: '{}' })
       .then(loadBg).catch(() => {});
+    else if (darkChanged) loadBg(); // la photo du mode choisi (en cache, ou récupérée)
   } catch (err) {
     if (err.status === 401) return viewAuth(true, 'Session expirée : reconnecte-toi (tes modifications sont perdues).');
     refreshBar(err.message, 'bad');

@@ -206,12 +206,37 @@ async function health() {
 }
 
 // ---------- fond d'écran Unsplash (une photo par heure) ----------
-const BG_FILE = path.join(DATA, 'background.json');
+// Deux caches : la photo normale et la photo sombre. Couper « Fonds sombres » rend la photo normale du créneau telle quelle.
+const BG_FILES = { light: path.join(DATA, 'background.json'), dark: path.join(DATA, 'background-dark.json') };
 let bgPending = null;
+let bgPendingMode = null;
 let bgForcedAt = 0;
 const BG_FORCE_GAP = 15_000; // bouton « autre photo » : l'API Unsplash en démo plafonne à 50 requêtes/h
 
+async function unsplash(key, endpoint, params) {
+  const q = new URLSearchParams({
+    query: config.unsplashQuery ?? 'landscape', orientation: 'landscape', content_filter: 'high', ...params,
+  });
+  const res = await fetch(`https://api.unsplash.com/${endpoint}?${q}`, {
+    headers: { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Unsplash ${res.status}`);
+  return res.json();
+}
+// photos/random ignore le filtre de couleur : en mode sombre, recherche filtrée sur « black », photo tirée au hasard
+async function unsplashDark(key, current) {
+  let r = await unsplash(key, 'search/photos', { color: 'black', per_page: '30', page: String(1 + Math.floor(Math.random() * 3)) });
+  if (!r.results?.length) r = await unsplash(key, 'search/photos', { color: 'black', per_page: '30' });
+  const pool = (r.results ?? []).filter(p => p.urls?.raw !== current);
+  if (!pool.length) throw new Error('aucune photo sombre pour ce thème');
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 async function background(force = false) {
+  const mode = config.darkBg ? 'dark' : 'light';
+  const BG_FILE = BG_FILES[mode];
+  if (bgPending && bgPendingMode !== mode) await bgPending.catch(() => {});
   const cached = await readJson(BG_FILE, null);
   const UNSPLASH_KEY = secret('unsplashKey');
   if (!UNSPLASH_KEY) return cached;
@@ -219,21 +244,16 @@ async function background(force = false) {
     if (Date.now() - bgForcedAt < BG_FORCE_GAP) return cached;
     bgForcedAt = Date.now();
   } else if (cached?.slot === hourKey()) return cached;
-  bgPending ??= (async () => {
+  if (bgPending) return bgPending;
+  bgPendingMode = mode;
+  bgPending = (async () => {
     try {
-      const q = new URLSearchParams({
-        query: config.unsplashQuery ?? 'landscape', orientation: 'landscape', content_filter: 'high',
-      });
-      const res = await fetch(`https://api.unsplash.com/photos/random?${q}`, {
-        headers: { Authorization: `Client-ID ${UNSPLASH_KEY}`, 'Accept-Version': 'v1' },
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!res.ok) throw new Error(`Unsplash ${res.status}`);
-      const p = await res.json();
+      const p = mode === 'dark' ? await unsplashDark(UNSPLASH_KEY, cached?.raw) : await unsplash(UNSPLASH_KEY, 'photos/random', {});
       // Règle de l'API : signaler l'utilisation de la photo
       fetch(p.links.download_location, { headers: { Authorization: `Client-ID ${UNSPLASH_KEY}` } }).catch(() => {});
       const bg = {
         slot: hourKey(),
+        mode,
         raw: p.urls.raw,
         color: p.color,
         blurHash: p.blur_hash,
